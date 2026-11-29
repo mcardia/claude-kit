@@ -1,4 +1,4 @@
-# mcardia-claude-kit
+# claude-kit
 
 A personal **Claude Code marketplace** of design and architecture tooling. It ships four
 plugins:
@@ -21,10 +21,10 @@ as it grows.
 
 ```sh
 /plugin marketplace add mcardia/claude-kit
-/plugin install sdd-generators@mcardia-claude-kit
-/plugin install operator-decision-gate@mcardia-claude-kit
-/plugin install autonomy-grant-gate@mcardia-claude-kit
-/plugin install dependency-auditor@mcardia-claude-kit
+/plugin install sdd-generators@claude-kit
+/plugin install operator-decision-gate@claude-kit
+/plugin install autonomy-grant-gate@claude-kit
+/plugin install dependency-auditor@claude-kit
 ```
 
 Each plugin installs on its own; take the ones you want. Installing one makes its
@@ -156,13 +156,13 @@ that teammates are prompted to install it when they trust the workspace:
 ```json
 {
   "extraKnownMarketplaces": {
-    "mcardia-claude-kit": { "source": { "source": "github", "repo": "mcardia/claude-kit" } }
+    "claude-kit": { "source": { "source": "github", "repo": "mcardia/claude-kit" } }
   },
   "enabledPlugins": {
-    "sdd-generators@mcardia-claude-kit": true,
-    "operator-decision-gate@mcardia-claude-kit": true,
-    "autonomy-grant-gate@mcardia-claude-kit": true,
-    "dependency-auditor@mcardia-claude-kit": true
+    "sdd-generators@claude-kit": true,
+    "operator-decision-gate@claude-kit": true,
+    "autonomy-grant-gate@claude-kit": true,
+    "dependency-auditor@claude-kit": true
   }
 }
 ```

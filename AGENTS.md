@@ -1,6 +1,6 @@
-# AGENTS.md — mcardia-claude-kit
+# AGENTS.md — claude-kit
 
-This repository is a **Claude Code marketplace** (`mcardia-claude-kit`) shipping four
+This repository is a **Claude Code marketplace** (`claude-kit`) shipping four
 plugins: `sdd-generators`, `operator-decision-gate`, `autonomy-grant-gate` and
 `dependency-auditor`. Everything an end user runs is delivered **through the plugin**.
 There is exactly one supported way to install and update it, described below.
@@ -22,20 +22,20 @@ In an interactive Claude Code session:
 
 ```sh
 /plugin marketplace add mcardia/claude-kit
-/plugin install sdd-generators@mcardia-claude-kit
-/plugin install operator-decision-gate@mcardia-claude-kit
-/plugin install autonomy-grant-gate@mcardia-claude-kit
-/plugin install dependency-auditor@mcardia-claude-kit
+/plugin install sdd-generators@claude-kit
+/plugin install operator-decision-gate@claude-kit
+/plugin install autonomy-grant-gate@claude-kit
+/plugin install dependency-auditor@claude-kit
 ```
 
 Equivalent CLI form:
 
 ```sh
 claude plugin marketplace add mcardia/claude-kit
-claude plugin install sdd-generators@mcardia-claude-kit
-claude plugin install operator-decision-gate@mcardia-claude-kit
-claude plugin install autonomy-grant-gate@mcardia-claude-kit
-claude plugin install dependency-auditor@mcardia-claude-kit
+claude plugin install sdd-generators@claude-kit
+claude plugin install operator-decision-gate@claude-kit
+claude plugin install autonomy-grant-gate@claude-kit
+claude plugin install dependency-auditor@claude-kit
 ```
 
 Each plugin installs on its own; take the ones you want. Installing one makes its
@@ -66,10 +66,10 @@ USAGE.
 ## Update (end user)
 
 ```sh
-claude plugin marketplace update mcardia-claude-kit              # refresh the marketplace clone from GitHub
-claude plugin list                                               # which of the four this machine already has
-claude plugin update <plugin>@mcardia-claude-kit                 # each one it has, by name
-claude plugin install <plugin>@mcardia-claude-kit                # each one you want that it does not have
+claude plugin marketplace update claude-kit              # refresh the marketplace clone from GitHub
+claude plugin list                                       # which of the four this machine already has
+claude plugin update <plugin>@claude-kit                 # each one it has, by name
+claude plugin install <plugin>@claude-kit                # each one you want that it does not have
 ```
 
 Refreshing the marketplace updates nothing by itself, and `update` cannot install a
@@ -83,8 +83,26 @@ plugin absent while reporting success on the others.**
 workflow and both hooks shipped inside `sdd-generators` before `operator-decision-gate`
 became a plugin of its own. A machine that installed the generators then, and now only
 updates them, keeps the generators and has no gate — nothing refused, nothing said.
-`claude plugin install operator-decision-gate@mcardia-claude-kit` is what puts it back,
+`claude plugin install operator-decision-gate@claude-kit` is what puts it back,
 once; it updates by name after that.
+
+**A machine that added this marketplace as `mcardia-claude-kit` moves to `claude-kit`
+once.** That was the marketplace's id through `sdd-generators` 3.1.2 and
+`operator-decision-gate` 1.2.0. An install is keyed by `<plugin>@<marketplace id>`, so on
+that machine `claude-kit` names no marketplace and `<plugin>@claude-kit` names no install
+until the marketplace is added under its id:
+
+```sh
+claude plugin list                                       # note each <plugin>@mcardia-claude-kit it has
+claude plugin marketplace add mcardia/claude-kit         # registers the marketplace as claude-kit
+claude plugin install <plugin>@claude-kit                # once for each plugin noted
+claude plugin marketplace remove mcardia-claude-kit      # last: uninstalls the copies under the former id
+```
+
+The order matters. Removing a marketplace uninstalls every plugin installed from it, so
+removing first leaves the machine with no gate until the installs are done. A project
+whose `.claude/settings.json` declares the marketplace renames its
+`extraKnownMarketplaces` key and each `enabledPlugins` key the same way.
 
 `claude plugin update` prints **"Restart to apply changes."** **Restarting Claude Code
 is the reliable, version-independent way to apply the update** — a running session keeps

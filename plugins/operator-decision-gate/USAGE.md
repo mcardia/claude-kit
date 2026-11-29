@@ -29,7 +29,7 @@ that writes it is `/sdd-generators:constitution`, in the `sdd-generators` plugin
 same marketplace — a **separate install**:
 
 ```sh
-/plugin install sdd-generators@mcardia-claude-kit
+/plugin install sdd-generators@claude-kit
 ```
 
 Its operator-decisions stage collects the whole rule and renders it through an `AGENTS.md`
@@ -95,7 +95,7 @@ a 35.4 MB transcript is 17 ms instead of 66 ms.
 ### Is this project gated, and by what?
 
 ```sh
-python3 ~/.claude/plugins/marketplaces/mcardia-claude-kit/plugins/operator-decision-gate/hooks/check-od-record.py --explain [DIR]
+python3 ~/.claude/plugins/marketplaces/claude-kit/plugins/operator-decision-gate/hooks/check-od-record.py --explain [DIR]
 ```
 
 Prints the constitution the walk resolved, the grade vocabulary parsed out of it and the
