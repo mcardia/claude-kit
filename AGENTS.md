@@ -41,7 +41,8 @@ claude plugin install dependency-auditor@mcardia-claude-kit
 Each plugin installs on its own; take the ones you want. Installing one makes its
 commands (`/sdd-generators:*`, `/operator-decision-gate:*`, `/dependency-auditor:*`)
 available across **all** your projects, and each bundles everything it needs:
-`sdd-generators` its eight interview skills and the `docs-auditor` agent;
+`sdd-generators` its nine skills — the `scaffold` skill with its script and template tree,
+and eight interview skills — and the `docs-auditor` agent;
 `operator-decision-gate` its skill, the `od-lens` agent, the `od-gate` workflow and two
 hooks; `autonomy-grant-gate` one `Stop` hook, a calibration script and their suite, and
 registers no command at all; `dependency-auditor` its command and the agent that runs
@@ -126,15 +127,20 @@ Code and docs live only in this repo; changes reach users by publishing a new ve
    claude plugin validate plugins/autonomy-grant-gate
    claude plugin validate plugins/dependency-auditor
    ```
-5. **Run the behavioural suite** of each gate the change touched:
+5. **Run the behavioural suite** of each piece of executable code the change touched:
    ```sh
    python3 plugins/operator-decision-gate/hooks/test_hooks.py
    python3 plugins/autonomy-grant-gate/hooks/test_hooks.py
+   python3 plugins/sdd-generators/skills/scaffold/test_scaffold.py
    ```
-   `claude plugin validate` reads manifests; it does not run anything. Those hooks are
-   the only executable code this marketplace ships and they REFUSE tool calls and
-   turn-ends, so a regression there does not raise an error — the gate quietly stops
-   guarding, in every project that installed it. Six of the operator-decision cases hold
+   `claude plugin validate` reads manifests; it does not run anything. The marketplace
+   ships executable code in two kinds, and each fails quietly in its own way. The gate
+   hooks REFUSE tool calls and turn-ends, so a regression there does not raise an error —
+   the gate quietly stops guarding, in every project that installed it. The scaffold
+   script WRITES into a user's repository, so a regression there is a file overwritten or
+   one project's content carried into every other; its suite also holds the eight
+   generators to one corpus-root sentence, so it runs whenever any `sdd-generators` skill
+   changes, not only when the script does. Six of the operator-decision cases hold
    that plugin's parser and the `constitution` generator's template to one contract
    across a plugin boundary; they SKIP, saying so and naming the paths they tried, when
    the sibling is not present. **A skip is not a pass** — from a checkout of this
