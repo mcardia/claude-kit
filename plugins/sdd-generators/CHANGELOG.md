@@ -11,6 +11,51 @@ release reaches a machine is in the kit's `AGENTS.md`, under "Update (end user)"
 From 3.1.0 on, every change is written in three parts: **What changed**, **Why**, and
 **Benefits**. Earlier releases get a short entry each.
 
+## 4.0.0
+
+**Breaking.** The kit's marketplace id is `claude-kit`; through 3.1.2 it was
+`mcardia-claude-kit`. No skill, agent, script or template changed.
+
+**What changed.** The `name` field of the kit's marketplace manifest is `claude-kit`. The
+plugin is installed and updated as `sdd-generators@claude-kit`, and the marketplace is
+refreshed with `claude plugin marketplace update claude-kit`. `USAGE.md` names the
+marketplace and the install key that way.
+
+**Why.** The repository is `mcardia/claude-kit`, and the marketplace id now says the same
+thing: one name for the kit, in the address a machine adds and in the key it installs by.
+The number is a major one because an install is keyed by `<plugin>@<marketplace id>`: the
+key a machine holds and the key a project's settings enable both stop naming this plugin,
+and neither is repaired by an update.
+
+**Benefits.** The install commands carry one name instead of two. A machine set up from
+this release on never sees the former id.
+
+### Behaviour changes to know before updating
+
+- **An install made as `sdd-generators@mcardia-claude-kit` does not carry over.** On a
+  machine that added the marketplace under the former id, `claude-kit` names no
+  marketplace and `sdd-generators@claude-kit` names no install. Move the machine once, in
+  this order:
+
+  ```sh
+  claude plugin marketplace add mcardia/claude-kit
+  claude plugin install sdd-generators@claude-kit
+  claude plugin marketplace remove mcardia-claude-kit
+  ```
+
+  Run the `install` line once for each plugin of the kit the machine had —
+  `claude plugin list` shows them as `<plugin>@mcardia-claude-kit` — and run `remove`
+  last: removing a marketplace uninstalls every plugin installed from it, so removing
+  first leaves the machine without them, the operator-decision gate included, until the
+  installs are done.
+- **A project that declares the marketplace in `.claude/settings.json` renames its keys.**
+  The `extraKnownMarketplaces` key becomes `claude-kit`, and each `enabledPlugins` key
+  becomes `<plugin>@claude-kit`.
+- **The marketplace clone is at `~/.claude/plugins/marketplaces/claude-kit/`.** A command
+  pasted from an earlier release that reads a file under
+  `~/.claude/plugins/marketplaces/mcardia-claude-kit/` names the clone of the former id,
+  which no update refreshes.
+
 ## 3.1.2
 
 Documentation only. No skill, agent, script or template changed.

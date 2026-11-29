@@ -48,14 +48,14 @@ Where that parse fails the hooks do not guess: a grade label with any value sati
 
 If the project has no such section, this skill has nothing to apply. Say so plainly, improvise no rule, and do not hand the case over as though it were covered — there is no rule yet under which it could be. Two ways to get one:
 
-- **An interview authors it** — `/sdd-generators:constitution`, in the `sdd-generators` plugin of this same marketplace, has an **operator-decisions stage** that asks for every item above and an `AGENTS.md` template that renders them in the shape the parser reads. It is a **separate install** (`/plugin install sdd-generators@mcardia-claude-kit`); this plugin never authors the section, because two authors for one fact is the drift the kit exists to prevent. With no constitution yet, run that command whole — the stage sits after the review process. With a constitution that predates the stage, run the stage alone and add what it produces to the existing document in that document's own heading style and numbering.
+- **An interview authors it** — `/sdd-generators:constitution`, in the `sdd-generators` plugin of this same marketplace, has an **operator-decisions stage** that asks for every item above and an `AGENTS.md` template that renders them in the shape the parser reads. It is a **separate install** (`/plugin install sdd-generators@claude-kit`); this plugin never authors the section, because two authors for one fact is the drift the kit exists to prevent. With no constitution yet, run that command whole — the stage sits after the review process. With a constitution that predates the stage, run the stage alone and add what it produces to the existing document in that document's own heading style and numbering.
 - **Or it is written by hand** — the seven items above are what it must settle, and the two bullets above are how the two machine-read sentences must be spelled. Heading it `## Operator decisions` (numbered or not) is what the hooks look for.
 
 Author neither the interview's questions nor the section itself here. Both belong to the `constitution` skill, in the other plugin; a second copy in this file would diverge from the first the day either one changes.
 
 Declining is an answer. A project that does not want the discipline writes no section, and nothing below ever fires — not a gap, and not something to argue anyone out of. To see which it is:
 
-    python3 ~/.claude/plugins/marketplaces/mcardia-claude-kit/plugins/operator-decision-gate/hooks/check-od-record.py --explain .
+    python3 ~/.claude/plugins/marketplaces/claude-kit/plugins/operator-decision-gate/hooks/check-od-record.py --explain .
 
 It names the constitution the walk resolved and the vocabulary parsed out of it, or reports the project ungated and lists the filenames it looked for. That path is the marketplace clone, which carries no version segment and so can be pasted as it stands; the installed copy of the same file sits under `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`, printed in full as this plugin's `installPath` in `~/.claude/plugins/installed_plugins.json`.
 

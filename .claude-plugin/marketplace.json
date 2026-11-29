@@ -1,22 +1,22 @@
 {
-  "name": "mcardia-claude-kit",
+  "name": "claude-kit",
   "owner": {
     "name": "Mario Cardia"
   },
   "description": "Mario Cardia's Claude Code kit: Spec-Driven Development generators and architecture tooling",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "plugins": [
     {
       "name": "sdd-generators",
       "description": "Scaffold for the standard SDD project organization (layout, agent definitions, hooks), and interview-style generators for its governance and design documents (constitution, PRD, ADR, spec, C4, traceability, doclint, readiness-audit)",
       "source": "./plugins/sdd-generators",
-      "version": "3.1.2"
+      "version": "4.0.0"
     },
     {
       "name": "operator-decision-gate",
       "description": "Applies and enforces the project's own operator-decision rule: verification at source, a 4N+1 adversarial panel with a refuter and a judge for what sits above the line or claims a reserved category, recommendations that conform to decided text, a fixed record, and two hooks that refuse a handover without one. Inert in a project whose constitution has no operator-decision section \u2014 the section is authored by the constitution interview in sdd-generators",
       "source": "./plugins/operator-decision-gate",
-      "version": "1.2.0"
+      "version": "2.0.0"
     },
     {
       "name": "autonomy-grant-gate",

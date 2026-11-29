@@ -14,16 +14,16 @@ and to what benefit is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Prerequisites
 
-Install the plugin from the `mcardia-claude-kit` marketplace, in an interactive Claude
+Install the plugin from the `claude-kit` marketplace, in an interactive Claude
 Code session:
 
 ```sh
 /plugin marketplace add mcardia/claude-kit
-/plugin install sdd-generators@mcardia-claude-kit
+/plugin install sdd-generators@claude-kit
 ```
 
 The CLI form is `claude plugin marketplace add mcardia/claude-kit` followed by
-`claude plugin install sdd-generators@mcardia-claude-kit`. Updating an installed plugin is
+`claude plugin install sdd-generators@claude-kit`. Updating an installed plugin is
 a different sequence; it is written down once, in the kit's `AGENTS.md`, under "Update
 (end user)".
 
