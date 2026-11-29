@@ -21,7 +21,7 @@ rely on the installed plugin instead.
 In an interactive Claude Code session:
 
 ```sh
-/plugin marketplace add mcardia/mcardia-claude-kit
+/plugin marketplace add mcardia/claude-kit
 /plugin install sdd-generators@mcardia-claude-kit
 /plugin install operator-decision-gate@mcardia-claude-kit
 /plugin install autonomy-grant-gate@mcardia-claude-kit
@@ -31,7 +31,7 @@ In an interactive Claude Code session:
 Equivalent CLI form:
 
 ```sh
-claude plugin marketplace add mcardia/mcardia-claude-kit
+claude plugin marketplace add mcardia/claude-kit
 claude plugin install sdd-generators@mcardia-claude-kit
 claude plugin install operator-decision-gate@mcardia-claude-kit
 claude plugin install autonomy-grant-gate@mcardia-claude-kit

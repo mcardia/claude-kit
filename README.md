@@ -20,7 +20,7 @@ as it grows.
 ## Install (marketplace)
 
 ```sh
-/plugin marketplace add mcardia/mcardia-claude-kit
+/plugin marketplace add mcardia/claude-kit
 /plugin install sdd-generators@mcardia-claude-kit
 /plugin install operator-decision-gate@mcardia-claude-kit
 /plugin install autonomy-grant-gate@mcardia-claude-kit
@@ -156,7 +156,7 @@ that teammates are prompted to install it when they trust the workspace:
 ```json
 {
   "extraKnownMarketplaces": {
-    "mcardia-claude-kit": { "source": { "source": "github", "repo": "mcardia/mcardia-claude-kit" } }
+    "mcardia-claude-kit": { "source": { "source": "github", "repo": "mcardia/claude-kit" } }
   },
   "enabledPlugins": {
     "sdd-generators@mcardia-claude-kit": true,

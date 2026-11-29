@@ -11,6 +11,24 @@ release reaches a machine is in the kit's `AGENTS.md`, under "Update (end user)"
 From 3.1.0 on, every change is written in three parts: **What changed**, **Why**, and
 **Benefits**. Earlier releases get a short entry each.
 
+## 3.1.2
+
+Documentation only. No skill, agent, script or template changed.
+
+**What changed.** The install commands in `USAGE.md` name the kit's GitHub repository as
+`mcardia/claude-kit`: `/plugin marketplace add mcardia/claude-kit` and its CLI form. The
+marketplace id is unchanged — a plugin is still installed and updated as
+`sdd-generators@mcardia-claude-kit`.
+
+**Why.** The repository is `mcardia/claude-kit`. `marketplace add` takes a repository, so
+the guide has to name the one that exists; `install` and `update` take the marketplace id,
+which is the `name` field of the marketplace manifest and what an installed plugin is keyed
+by.
+
+**Benefits.** A new machine following the guide adds the marketplace from the repository's
+own address. A machine that already has the kit changes nothing: its plugins keep their
+keys and update by the same names.
+
 ## 3.1.1
 
 Documentation, plus one line in the scaffold's closing output. No agent or template changed.
