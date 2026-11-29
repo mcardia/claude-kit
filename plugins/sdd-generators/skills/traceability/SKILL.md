@@ -1,9 +1,9 @@
 ---
-description: "Generates docs/traceability.md: the authoritative matrix mapping every PRD requirement, acceptance criterion, and non-functional target to its owning spec and task, plus the cross-feature criteria registry."
+description: "Generates project/traceability.md under the corpus root: the authoritative matrix mapping every PRD requirement, acceptance criterion, and non-functional target to its owning spec and task, plus the cross-feature criteria registry."
 disable-model-invocation: true
 ---
 
-# Generator: SDD traceability matrix (`docs/traceability.md`)
+# Generator: SDD traceability matrix (`project/traceability.md`)
 
 # Objective
 
@@ -14,6 +14,12 @@ Author the **traceability matrix** — one document mapping product intent to it
 - **Acceptance criteria → owner**: every product-level acceptance criterion in the PRD mapped to the owning spec (criteria numbers or section) — and any *deliberately* unowned criterion named as such, with where its future owner is queued.
 - **Cross-feature criteria registry**: every criterion marked "built by feature A, verified when feature B lands", centralized in one table (location, built-by, verified-when).
 - **Non-functional targets → owner**: every measurable PRD target (latency, startup, memory) mapped to the spec/task that tests it.
+
+## Location
+
+**Corpus root** — the directory that holds the project constitution. It is the repository root when the root `AGENTS.md` is itself the constitution (it does not name `docs/AGENTS.md`); otherwise it is `docs/`. Every path this skill names is relative to it. An artifact that already exists at another path is updated where it is.
+
+This skill writes `project/traceability.md`.
 
 ## Competence boundary
 
@@ -30,7 +36,7 @@ Present the derived mapping as a draft table set and confirm gaps with the user 
 
 ## Output shape
 
-`docs/traceability.md`, opening with a two-line statement of what the document is and how it is kept current, then the tables above in that order. Atemporal body: no dates, no change history.
+`project/traceability.md`, opening with a two-line statement of what the document is and how it is kept current, then the tables above in that order. Atemporal body: no dates, no change history.
 
 ## Wiring
 

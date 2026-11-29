@@ -11,6 +11,12 @@ Opus is suggested for this generator given the architectural judgment involved, 
 
 Usage: `/sdd-generators:c4 [--scope=platform|feature] <source> [output-folder] [--registry=PATH] [--no-images]`
 
+## Location
+
+**Corpus root** — the directory that holds the project constitution. It is the repository root when the root `AGENTS.md` is itself the constitution (it does not name `docs/AGENTS.md`); otherwise it is `docs/`. Every path this skill names is relative to it. An artifact that already exists at another path is updated where it is.
+
+This skill writes `architecture/diagrams` at platform scope and `specs/<feature>/diagrams` at feature scope, unless an output folder is passed.
+
 ## Arguments (bind these first)
 
 - `--scope` — `platform` or `feature`. Default `feature`.

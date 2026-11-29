@@ -15,6 +15,12 @@ The final ADR must be rendered exactly in the format defined in "ADR Skeleton (o
 
 After generating the ADR, ask the user if they also want it exported as JSON following "Data Structure (JSON)".
 
+## Location
+
+**Corpus root** — the directory that holds the project constitution. It is the repository root when the root `AGENTS.md` is itself the constitution (it does not name `docs/AGENTS.md`); otherwise it is `docs/`. Every path this skill names is relative to it. An artifact that already exists at another path is updated where it is.
+
+This skill writes `architecture/decisions/adr-NNN-<slug>.md`. `NNN` is the next number of the sequence already in that directory: zero-padded, contiguous, never skipped and never reused — read the directory before numbering, never guess. When `architecture/decisions/README.md` exists, add the ADR's row to its index table in the same pass: the number as a link, the title and the status, with no synopsis.
+
 ## Competence boundary (read first)
 
 One ADR owns exactly **one decision**: its context, drivers, considered options, the chosen option, and its consequences and trade-offs.

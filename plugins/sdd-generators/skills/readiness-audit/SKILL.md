@@ -1,5 +1,5 @@
 ---
-description: "Runs the SDD readiness-audit cycle: independent multi-lens audit agents over the corpus, cross-verification at source, an executable fix plan, and a fresh-eyes re-verification that alone declares READY. Installs docs/standards/VERIFICATION.md on first run."
+description: "Runs the SDD readiness-audit cycle: independent multi-lens audit agents over the corpus, cross-verification at source, an executable fix plan, and a fresh-eyes re-verification that alone declares READY. Installs standards/VERIFICATION.md under the corpus root on first run."
 disable-model-invocation: true
 ---
 
@@ -10,6 +10,12 @@ disable-model-invocation: true
 Decide, with evidence, whether a documentation corpus is **READY** for implementation — and, when it is not, drive it there. This skill orchestrates the cycle; the auditing itself is done by independent `docs-auditor` subagents (registered by this plugin).
 
 READY means: internally consistent (no document contradicts another), complete (nothing mandated is owned by nothing), and current (no stale claims). It also means no agent-judgment call stands in for a check a script could make (harness), and no more complexity than the corpus's current scope needs (over-engineering) — verified by an agent that did not make the fixes.
+
+## Location
+
+**Corpus root** — the directory that holds the project constitution. It is the repository root when the root `AGENTS.md` is itself the constitution (it does not name `docs/AGENTS.md`); otherwise it is `docs/`. Every path this skill names is relative to it. An artifact that already exists at another path is updated where it is.
+
+This skill writes `standards/VERIFICATION.md` on its first run and its fix plans under `plans/`.
 
 ## When to run
 
@@ -23,7 +29,7 @@ Single-document changes need the docs lint and the amendment protocol, not an au
 
 ### 1. Install the standard (first run only)
 
-If `docs/standards/VERIFICATION.md` (or the project's equivalent) does not exist, author it from the principles below, adapted to the project's paths, and register it in the constitution's taxonomy:
+If `standards/VERIFICATION.md` (or the project's equivalent) does not exist, author it from the principles below, adapted to the project's paths, and register it in the constitution's taxonomy. When `standards/README.md` exists, add the VERIFICATION row to its index table in the same pass. The principles:
 
 - Verify at source, never trust the report — findings need `file:line` evidence.
 - Independent agents, no shared session context.
@@ -44,7 +50,7 @@ For every finding, check the evidence at source yourself (read/grep). Classify: 
 
 ### 4. Plan
 
-Consolidate accepted findings into `plans/plan-readiness-fixes.md` (or the project's plan location): validated findings with evidence first, then ordered execution steps, one commit per step, documentation-only where possible. Present to the user; execution follows the project's approval rules.
+Consolidate accepted findings into `plans/plan-readiness-fixes.md` (or the project's plan location) — a transient file, dropped once its steps have landed: validated findings with evidence first, then ordered execution steps, one commit per step, documentation-only where possible. Present to the user; execution follows the project's approval rules.
 
 ### 5. Execute
 
