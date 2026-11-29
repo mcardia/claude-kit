@@ -19,6 +19,12 @@ The final PRD must be rendered exactly in the format defined in "PRD Skeleton (o
 
 After generating the PRD, ask the user if they also want it exported as JSON following "Data Structure (JSON)".
 
+## Location
+
+**Corpus root** — the directory that holds the project constitution. It is the repository root when the root `AGENTS.md` is itself the constitution (it does not name `docs/AGENTS.md`); otherwise it is `docs/`. Every path this skill names is relative to it. An artifact that already exists at another path is updated where it is.
+
+This skill writes `project/prd.md`.
+
 ## Competence boundary (read first)
 
 The PRD is the single authority over **product intent**: problem, goals and metrics, scope, functional requirements as behavior, non-functional **targets**, product and delivery risks, external/organizational dependencies, acceptance criteria, and validation strategy.

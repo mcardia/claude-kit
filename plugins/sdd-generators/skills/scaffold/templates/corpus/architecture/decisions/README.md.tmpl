@@ -1,0 +1,26 @@
+---
+title: Architecture Decision Records
+---
+
+# Architecture Decision Records
+
+One decision per file: what was decided, why, which alternatives were rejected and which
+trade-offs were accepted.
+
+The index below is title-only by design. A synopsis column would be a second place for
+every decision to drift.
+
+## Decision index
+
+| ADR | Title | Status |
+|---|---|---|
+
+Status is one of `Proposed`, `Accepted` or `Superseded by ADR-NNN`.
+
+## How to add an ADR
+
+1. Author it with `/sdd-generators:adr`, or copy a recent ADR of similar shape.
+2. Name it `adr-NNN-<short-slug>.md`, where `NNN` is the next number in the sequence.
+   Numbers are contiguous: never skipped, never reused.
+3. Add its row to the index above.
+4. Cross-link it from the related ADRs and from the documents it constrains.

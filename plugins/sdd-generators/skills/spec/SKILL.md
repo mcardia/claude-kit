@@ -19,6 +19,12 @@ Each file must be rendered exactly in the format defined in "Output Templates", 
 
 After generating the three files, ask the user if they also want the spec exported as JSON following "Data Structure (JSON)".
 
+## Location
+
+**Corpus root** — the directory that holds the project constitution. It is the repository root when the root `AGENTS.md` is itself the constitution (it does not name `docs/AGENTS.md`); otherwise it is `docs/`. Every path this skill names is relative to it. An artifact that already exists at another path is updated where it is.
+
+This skill writes `specs/<feature-slug>/` and, on its first run in a project, `specs/.template/`.
+
 ## Competence boundary (read first)
 
 The spec set owns **per-feature design**: the feature's behavior and acceptance, its technical plan, and its task breakdown.

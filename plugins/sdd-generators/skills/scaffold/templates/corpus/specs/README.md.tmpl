@@ -1,0 +1,27 @@
+---
+title: Feature Specs
+---
+
+# Feature Specs
+
+One directory per feature, three files: `spec.md` (WHAT, with its acceptance criteria),
+`plan.md` (HOW) and `tasks.md` (checkable units in execution order). Specs derive from
+the decisions in [`architecture/decisions/`](../architecture/decisions/) and follow the
+[standards](../standards/); they never override either.
+
+## Layout
+
+```text
+specs/
+  .template/           ← skeletons of the three files, written by the first /sdd-generators:spec run
+  <feature-slug>/      ← one directory per feature
+    spec.md
+    plan.md
+    tasks.md
+```
+
+## Adding a spec
+
+Run `/sdd-generators:spec`, or copy the three files from `.template/` into
+`<feature-slug>/`. Author them in order: spec, then plan, then tasks. A decision the
+feature needs and no ADR backs is written as an ADR first.

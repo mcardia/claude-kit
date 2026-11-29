@@ -8,9 +8,9 @@
   "plugins": [
     {
       "name": "sdd-generators",
-      "description": "Interview-style generators for SDD governance and design documents (constitution, PRD, ADR, spec, C4, traceability, doclint, readiness-audit)",
+      "description": "Scaffold for the standard SDD project organization (layout, agent definitions, hooks), and interview-style generators for its governance and design documents (constitution, PRD, ADR, spec, C4, traceability, doclint, readiness-audit)",
       "source": "./plugins/sdd-generators",
-      "version": "3.0.1"
+      "version": "3.1.0"
     },
     {
       "name": "operator-decision-gate",

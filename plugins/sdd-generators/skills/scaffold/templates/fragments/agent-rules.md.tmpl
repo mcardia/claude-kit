@@ -1,0 +1,10 @@
+- Artifacts are English: code, comments, identifiers, file names, commits, pull request text, docs.
+- Change files with the Edit and Write tools only; never sed, awk or perl in-place edits.
+- A script that parses file content is Python (stdlib first), not shell.
+- Scratch files go in `{{project_root}}/tmp/`, never a system temporary directory.
+- Shell: literal absolute paths; no `VAR=...;` compound prefixes, no shell `for` loops, no `rm` through a variable; read file regions with the Read tool, not pipelines.
+- A red gate is reported, never forced: never edit a check to pass it, never `--no-verify`.
+- Never print a secret, and never read `~/.ssh`, a credential store or a password manager.
+- Before changing or judging anything under `docs/`, read `{{project_root}}/docs/AGENTS.md`.
+- Docs are atemporal (no dates, no amendment or pass markers) and every example value is type-correct.
+- A finding is reported, not fixed, unless the brief says to fix it.

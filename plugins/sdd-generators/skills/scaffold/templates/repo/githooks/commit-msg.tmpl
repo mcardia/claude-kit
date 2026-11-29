@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""commit-msg — the commit-message grammar, for the rules a machine can decide.
+
+The grammar is owned by the "Commit messages" rule of the project's
+`standards/methodology.md`. This file enforces it and defines nothing: where
+that section differs from what is checked here, this file is changed to follow
+it. Activate once per clone: git config core.hooksPath .githooks
+
+Enforced: the closed type set, a non-empty subject, no trailing period, the
+subject-length ceiling, one blank line between subject and body, and the
+`!` / `BREAKING CHANGE:` pairing.
+
+Not enforced: imperative mood and lowercase-first. Neither is mechanically
+decidable — a capitalised subject is often a proper noun, and mood needs a
+lexicon a hook has no business carrying.
+
+A `revert` subject repeats the reverted subject verbatim, so it is exempt from
+the subject rules: a revert of a commit that predates this hook must not be
+blocked by a grammar the original never met.
+
+Bypassed whole, type check included: a header starting `Merge `, `Revert `,
+`fixup!` or `squash!`. Those are git's own grammar, not the standard's. This is
+wider than the `revert` type above and separate from it: the lowercase
+`revert: <subject>` form is still parsed, and still checked for everything its
+exemption does not name.
+"""
+from __future__ import annotations
+
+import re
+import sys
+
+TYPES = {"feat", "fix", "chore", "docs", "refactor", "test",
+         "perf", "build", "ci", "style", "revert"}
+
+# The ceiling rejects the shape where a whole body was pasted into the subject
+# line; 72 stays the target a subject aims for.
+MAX_SUBJECT = 160
+
+# `<type>(<scope>)<!>?: <subject>` — the scope is optional, `!` marks a
+# breaking change. The scope body is deliberately permissive but may not
+# contain `)`.
+HEADER_RE = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^)]+)\))?(?P<bang>!)?: (?P<subject>.+)$")
+
+
+def check(message: str) -> list[str]:
+    lines = message.splitlines()
+    # A comment-only tail is git's own template; strip it before reading.
+    body_lines = [l for l in lines if not l.startswith("#")]
+    while body_lines and not body_lines[-1].strip():
+        body_lines.pop()
+    if not body_lines:
+        return ["empty commit message"]
+
+    header = body_lines[0]
+    # Merge and fixup commits are git's own grammar, not the standard's.
+    if header.startswith(("Merge ", "Revert ", "fixup!", "squash!")):
+        return []
+
+    m = HEADER_RE.match(header)
+    if not m:
+        return [f"subject does not match `<type>(<scope>)!?: <subject>`: {header!r}",
+                f"types: {', '.join(sorted(TYPES))}"]
+
+    problems: list[str] = []
+    ctype = m.group("type")
+    if ctype not in TYPES:
+        problems.append(f"type {ctype!r} is not in the closed set: "
+                        f"{', '.join(sorted(TYPES))}")
+
+    subject = m.group("subject")
+    if ctype != "revert":
+        if subject.endswith("."):
+            problems.append("subject ends in a period")
+        if len(header) > MAX_SUBJECT:
+            problems.append(f"subject is {len(header)} chars, over the "
+                            f"{MAX_SUBJECT} ceiling (72 is the target)")
+
+    # A blank line must separate subject from body — otherwise `git log`
+    # renders the body's first line as part of the subject.
+    if len(body_lines) > 1 and body_lines[1].strip():
+        problems.append("no blank line between subject and body")
+
+    breaking_footer = any(l.startswith("BREAKING CHANGE:") for l in body_lines)
+    if m.group("bang") and not breaking_footer:
+        problems.append("`!` marks a breaking change but no "
+                        "`BREAKING CHANGE:` footer is present")
+    if breaking_footer and not m.group("bang"):
+        problems.append("`BREAKING CHANGE:` footer without `!` after the "
+                        "type/scope")
+    return problems
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print("commit-msg: no message file given", file=sys.stderr)
+        return 1
+    with open(sys.argv[1], encoding="utf-8") as fh:
+        message = fh.read()
+    problems = check(message)
+    if problems:
+        print("commit-msg: the message does not meet the \"Commit messages\" "
+              "rule of standards/methodology.md:", file=sys.stderr)
+        for p in problems:
+            print(f"  - {p}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
