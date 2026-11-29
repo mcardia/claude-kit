@@ -1,7 +1,7 @@
 {
   "name": "sdd-generators",
   "description": "Scaffold for the standard SDD project organization, and interview-style generators for its governance and design documents",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "author": {
     "name": "Mario Cardia"
   }

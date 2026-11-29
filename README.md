@@ -41,8 +41,11 @@ written down.
 
 `scaffold` lays out the project; each of the other generators runs a focused,
 one-question-at-a-time interview and emits ready-to-use Markdown (and, on request, a JSON
-twin with English keys). A typical project runs them roughly in this order. See
-[plugins/sdd-generators/USAGE.md](plugins/sdd-generators/USAGE.md).
+twin with English keys). A project runs them in this order.
+[plugins/sdd-generators/USAGE.md](plugins/sdd-generators/USAGE.md) is the step-by-step
+guide, for a new project and for an existing one, and
+[plugins/sdd-generators/CHANGELOG.md](plugins/sdd-generators/CHANGELOG.md) records what
+each release changed, why, and to what benefit.
 
 | Command | Produces | Role |
 |---|---|---|
