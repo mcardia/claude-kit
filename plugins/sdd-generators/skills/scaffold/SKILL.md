@@ -114,7 +114,7 @@ write a permission allowlist: `/fewer-permission-prompts` builds one from real u
 
 The scaffold is the skeleton; the generators fill it, in this order:
 `/sdd-generators:constitution`, `/sdd-generators:prd`, `/sdd-generators:adr`,
-`/sdd-generators:spec`, `/sdd-generators:traceability`, `/sdd-generators:doclint`,
+`/sdd-generators:spec`, `/sdd-generators:c4`, `/sdd-generators:traceability`, `/sdd-generators:doclint`,
 `/sdd-generators:readiness-audit`. The `ai-execution.md` standard it wrote is a
 **draft** with one slot to fill — the role-to-tier mapping.
 
