@@ -153,6 +153,7 @@ Next steps:
        /sdd-generators:prd            docs/project/prd.md
        /sdd-generators:adr            docs/architecture/decisions/
        /sdd-generators:spec           docs/specs/<feature>/
+       /sdd-generators:c4             docs/architecture/diagrams/
        /sdd-generators:traceability   docs/project/traceability.md
        /sdd-generators:doclint        docs/scripts/ci/
        /sdd-generators:readiness-audit

@@ -13,12 +13,14 @@ From 3.1.0 on, every change is written in three parts: **What changed**, **Why**
 
 ## 3.1.1
 
-Documentation only. No skill, agent, script or template changed.
+Documentation, plus one line in the scaffold's closing output. No agent or template changed.
 
 **What changed.** This changelog exists. `USAGE.md` is rewritten as the ordered guide: the
 path for a new project, the path for an existing one, and for each step when to run it,
 what it asks, what it writes, how to know it is done and what comes next. The kit's
-`README.md` points at both files.
+`README.md` points at both files. The scaffold's printed next steps and its `SKILL.md`
+now list `/sdd-generators:c4` after `spec`, as `USAGE.md` orders it. The kit's release
+steps say a plugin's `CHANGELOG.md` gets the new version's entry in the same change.
 
 **Why.** 3.1.0 turned nine independent commands into one path with an order. That order
 was the row sequence of a table and the scaffold's closing output; no document said, per

@@ -119,7 +119,8 @@ Code and docs live only in this repo; changes reach users by publishing a new ve
    number, and the marketplace's own top-level `version` does not track plugin releases.
    Use SemVer: patch for fixes, minor for new skills/agents, major for breaking changes
    — and **removing a component from a released plugin is breaking**, whoever is believed
-   to have installed it.
+   to have installed it. A plugin that keeps a `CHANGELOG.md` gets the new version's entry
+   (what changed, why, benefits) in the same change.
 4. Validate before merging, once per plugin the change touches:
    ```sh
    claude plugin validate plugins/sdd-generators
