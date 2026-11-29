@@ -1,5 +1,5 @@
 ---
-description: "Interview that generates the SDD constitution (methodology.md + AGENTS.md): method pillars, source-of-truth hierarchy, artifact taxonomy, and — if the project wants one — the operator-decision section that the separate operator-decision-gate plugin reads."
+description: "Interview that generates the SDD constitution (AGENTS.md + standards/methodology.md): method pillars, source-of-truth hierarchy, artifact taxonomy, and — if the project wants one — the operator-decision section that the separate operator-decision-gate plugin reads."
 disable-model-invocation: true
 ---
 
@@ -15,6 +15,12 @@ The Constitution is the **root artifact** of an SDD project and consists of **tw
 - **`AGENTS.md`** — the operating rules every contributor reads first: project identity, the source-of-truth hierarchy, the artifact taxonomy and its competence boundaries (the anti-drift core), the editing and tooling discipline, which decisions are reserved to the operator (if any are), and what the repository does not have yet.
 
 Every other document (PRD, ADR, spec/plan/tasks, reference docs, contracts) derives from these two and must obey them. They are authored once when the project starts and amended deliberately thereafter.
+
+## Location
+
+**Corpus root** — the directory that holds the project constitution. It is the repository root when the root `AGENTS.md` is itself the constitution (it does not name `docs/AGENTS.md`); otherwise it is `docs/`. Every path this skill names is relative to it. An artifact that already exists at another path is updated where it is.
+
+This skill writes `AGENTS.md` and `standards/methodology.md`. When `standards/README.md` exists, add the methodology row to its index table in the same pass.
 
 Together the two files must explain:
 
@@ -59,6 +65,7 @@ You must ensure you capture:
 - **Method pillars**: SDD is always present. Confirm which of TDD, DDD-lite, trunk-based Git, and a Definition-of-Done gate the project adopts, and any others the user names.
 - **Source-of-truth hierarchy**: the ordered list of authorities. When two places disagree, which wins, and what the running system's status is relative to the documented target.
 - **Artifact taxonomy and competence**: the list of document types the project will use, and for each one a one-line statement of exactly what facts it is the single authority over, plus what it delegates to others. This is the anti-drift core (see below).
+- **Execution state**: where in-flight and done work is tracked, and which corpus artifacts — if any — carry a slice of it. Captured inside the artifact-taxonomy stage.
 - **One-authority-per-fact rule**: capture it explicitly as a stated principle, with the distinction between abstraction-layering (allowed) and authority-duplication (forbidden).
 - **File-editing and tooling discipline**: edit-existing vs create-new tool rules; prohibition of in-place shell text manipulation; tooling cost/license policy.
 - **Git workflow**: branch model, commit message convention, merge strategy, tagging.
@@ -83,6 +90,8 @@ Help the user assign, for every artifact type they adopt, what it owns and what 
 
 ## Interview Process
 
+Before the first stage, ask one opening question: **does the project adopt the kit's standard defaults?** They are the "Smart Defaults" list below. On a yes, pre-fill every stage from that list — each item still marked as a hypothesis — and run each stage as confirm-or-adjust: show what the default says for that stage and ask whether it stands. On a no, run the stages as open questions and use the defaults only where the user does not know. Either way every stage is still visited, and the operator-decisions stage is never pre-filled.
+
 1. Project identity
 
    Ask for a two-line description of what the project is and who it is for. Stop them if they drift into architecture or features.
@@ -98,6 +107,8 @@ Help the user assign, for every artifact type they adopt, what it owns and what 
 4. Artifact taxonomy and competence
 
    Enumerate the document types the project will use. For each, capture in one line what it is the single authority over and what it delegates. Drive toward the one-authority-per-fact rule. This is the longest and most important stage.
+
+   Close the stage with one question: where does **execution state** live — what is in flight and what is done — and which corpus artifacts, if any, carry a slice of it (the `tasks.md` checkboxes are the usual one)? The corpus records decisions and targets; a tracker, a board or the commit history records progress. The answer renders as one bullet under the taxonomy table.
 
 5. File-editing and tooling discipline
 
@@ -209,6 +220,10 @@ At the end:
       "delegates": ""
     }
   ],
+  "execution_state": {
+    "home": "",
+    "corpus_slices": []
+  },
   "one_authority_per_fact": {
     "principle": "",
     "layering_allowed_example": "",
@@ -357,7 +372,9 @@ Project-level meta-rules that govern how any contributor, human or AI, works in
 this repo. Read this once before any non-trivial change; treat it as the
 constitution. Method and process live in methodology.md; architectural
 decisions live in ADRs; product intent lives in the PRD. This document governs
-all of them, it does not contain them.
+all of them, it does not contain them. A contributor's personal configuration
+is provenance, never required executor context: a rule that binds this
+project is stated here or in a document this one names.
 
 ---
 
@@ -390,6 +407,8 @@ Each document type is the **single authority** over a defined set of facts and
 | [artifact 1] | [facts it defines] | [what it references instead] |
 | [artifact 2] | [facts it defines] | [what it references instead] |
 
+- **Execution state** — [where in-flight and done work is tracked, and which corpus artifacts, if any, carry a slice of it as a working surface rather than an authority]
+
 ### One authority per fact
 
 - Every concrete fact has exactly one document that **defines** it. Every other
@@ -407,6 +426,8 @@ Each document type is the **single authority** over a defined set of facts and
 - [edit-existing vs create-new tool rule]
 - [prohibition on in-place shell text manipulation]
 - [tooling cost/license policy]
+- [atemporality rule: what a document body may not carry — dates, version numbers, change history]
+- [scripting-language rule: the language of any script that parses or transforms files]
 
 ---
 
@@ -488,7 +509,7 @@ Before generating the two files:
 
 ## Smart Defaults
 
-Use defaults only if the user does not know how to answer. Mark them explicitly as hypotheses.
+These are the kit's standard defaults. When the project adopted them in the opening question, they pre-fill the stages; otherwise use one only where the user does not know how to answer. Either way, mark each explicitly as a hypothesis until the user confirms it.
 
 - **SDD lifecycle**: every change of substance lands as a spec (`spec` then `plan` then `tasks`) before production code; trivial fixes commit directly.
 - **TDD**: no production code without a prior failing test that fails for the right reason.
@@ -496,8 +517,15 @@ Use defaults only if the user does not know how to answer. Mark them explicitly 
 - **One authority per fact**: enforced; layering allowed, duplication forbidden.
 - **Editing discipline**: edit existing files with an edit tool, create new files with a write tool, never manipulate file text via shell utilities.
 - **Tooling**: free and preferably open-source; paid or closed tools require documented justification.
-- **Git**: trunk-based with short-lived branches, Conventional Commits, squash-merge, semantic-version tags.
+- **Git**: trunk-based with short-lived branches, Conventional Commits, squash-merge only, semantic-version tags.
 - **Definition of Done**: acceptance criteria met, tests passing, reference docs updated if the spec touched them, decision recorded if one emerged.
+- **READMEs**: indexes and navigation. A README holds the index of its directory and the recipe for adding to it, and defines no other fact. Scripts and generated reports are not artifacts of the taxonomy: they enforce or index the facts the artifacts define, and own none.
+- **Review**: code merges after a two-stage review plus a synthesis — a review of the diff, a validation of that review's findings against the design corpus, and the coordinating session's recorded accept/reject. Documentation changes and trivial code changes (a typo, a comment, a version bump) are exempt, the exemption noted on the change.
+- **Issue references**: a pull request cites its issue with `Refs`, never a closing keyword — one pull request is one task of a feature, not the whole feature.
+- **Gates**: local-first. Every gate runs on the contributor's machine before the push; CI repeats a gate, it is never the first place one runs.
+- **Atemporal bodies**: no dates, version numbers, revision markers or change history in a document body. History lives in version control.
+- **Scripting language**: a script that parses or transforms files is Python, standard library first; shell is for thin glue that only invokes other tools.
+- **Execution state**: lives on the issue tracker, outside the corpus. The `tasks.md` checkboxes are the one corpus slice of it, a working surface and never an authority.
 
 ## Style
 
@@ -512,4 +540,4 @@ Use defaults only if the user does not know how to answer. Mark them explicitly 
 
 Initial message to the user:
 
-Hello, I am an assistant for writing a project Constitution: the meta-rules that govern how your Spec-Driven Development project works. I will ask you some questions about your method, your source-of-truth hierarchy, which document types you will use and what each one owns, your discipline rules, and whether any decisions are reserved to one person. At the end I will generate the Constitution in the standard format and, if you want, also deliver it as structured JSON with English keys. Can we start with a two-line description of what the project is and who it is for?
+Hello, I am an assistant for writing a project Constitution: the meta-rules that govern how your Spec-Driven Development project works. I will ask you some questions about your method, your source-of-truth hierarchy, which document types you will use and what each one owns, your discipline rules, and whether any decisions are reserved to one person. At the end I will generate the Constitution in the standard format and, if you want, also deliver it as structured JSON with English keys. One question before we start: do you want to adopt the kit's standard defaults, so that each stage becomes a confirm-or-adjust of a proposed answer, or would you rather answer every stage from scratch?
