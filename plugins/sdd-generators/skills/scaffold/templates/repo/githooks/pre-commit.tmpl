@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# pre-commit — the staged-diff secret scan, then the docs gate when this
+# repository carries one. Activate once per clone:
+#   git config core.hooksPath .githooks
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# The scanner is not a hard dependency: it is absent on a fresh clone, and a hook
+# that died there would stop every commit. The warning is what says the scan did
+# not run.
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks git --pre-commit --staged --redact --no-banner; then
+    printf 'pre-commit: gitleaks found a secret in the staged diff. Remove it; do not --no-verify.\n' >&2
+    exit 1
+  fi
+else
+  printf 'pre-commit: WARNING: gitleaks is not installed, so the staged diff was NOT scanned for secrets.\n' >&2
+fi
+
+# The docs gate, wherever the corpus sits in this repository. A repository that
+# carries no corpus has neither path and skips it.
+if [ -f scripts/ci/check-docs.sh ]; then
+  bash scripts/ci/check-docs.sh || exit 1
+elif [ -f docs/scripts/ci/check-docs.sh ]; then
+  bash docs/scripts/ci/check-docs.sh || exit 1
+fi

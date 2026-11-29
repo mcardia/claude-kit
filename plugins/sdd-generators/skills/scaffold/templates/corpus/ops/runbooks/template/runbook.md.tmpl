@@ -1,0 +1,38 @@
+---
+title: "Runbook — <procedure name>"
+---
+
+# <Procedure name>
+
+<What this procedure does, when it is run, and by whom. Name the decision or standard
+that owns the policy behind it: this runbook owns only the executable steps and what
+each step records.>
+
+## Preconditions
+
+| # | Check | Command |
+|---|---|---|
+| 1 | <what must be true before starting> | `<command that shows it>` |
+
+If a precondition fails, **stop**: <what to do instead>.
+
+## Procedure
+
+### 1. <Step name>
+
+<What the step does, and why it sits in this position.>
+
+```text
+<command>
+```
+
+**Validate**: <the observable result that proves the step worked>.
+
+## Rollback
+
+<How to undo a partial run, step by step — or "Not reversible", with what that means
+for whoever runs it.>
+
+## Related
+
+- <the decision, standard or runbook this procedure depends on>

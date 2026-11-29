@@ -1,0 +1,35 @@
+# {{project}} — Operating Rules
+
+This repository is the **aggregator** over the {{project}} repositories. It owns nothing
+definitional: it says how the repositories relate and where work goes. The project
+constitution is [`docs/AGENTS.md`](docs/AGENTS.md). Read it before any non-trivial
+change; nothing here restates it.
+
+## Repositories
+
+- `docs/` (submodule) — the **design corpus** and the single authority: the
+  constitution (`docs/AGENTS.md`), the standards, the architecture decisions, the
+  feature specs, the product documents, the runbooks and the guides. `docs/README.md`
+  maps it.
+- `{{code_dir}}/` (submodule) — the **code** that implements the corpus.
+- `.claude/agents/` — the project's agent definitions (`worker`, `verifier`,
+  `cascade-validator`). Their roles are owned by `docs/standards/ai-execution.md`.
+
+## Where work goes
+
+- An architecture decision → an ADR in `docs/architecture/decisions/`.
+- A feature → a spec in `docs/specs/<feature>/`, then code in `{{code_dir}}/`.
+- A convention → a standard in `docs/standards/`.
+- An operator procedure → a runbook in `docs/ops/runbooks/`.
+- An issue or ticket → {{?tracker}}.
+
+## Submodules
+
+- Submodules are **pins, not copies**: never edit the corpus or the code through the
+  aggregator. Work inside the submodule's own repository, then bump the pin here.
+- Clone with `--recursive`; update the pins with `git submodule update --remote`.
+
+## Scratch
+
+Scratch files go in `tmp/` at the project root, which is git-ignored. Nothing under it
+is part of the project.

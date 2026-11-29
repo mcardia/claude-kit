@@ -1,0 +1,19 @@
+# {{project}}
+
+Aggregator for the {{project}} repositories. It carries the working repositories as git
+**submodules** and is the home for cross-cutting orientation. Operating rules:
+[`AGENTS.md`](AGENTS.md).
+
+## Repositories
+
+- `docs/` — the **design corpus**: the constitution, the standards, the architecture
+  decisions, the feature specs, the product documents, the runbooks and the guides. The
+  single authority.
+- `{{code_dir}}/` — the **code** that implements the corpus.
+
+## Working here
+
+- Clone with `git clone --recursive <aggregator-url>`.
+- After a working repository advances, bump its pin here with
+  `git submodule update --remote --merge`, then commit the pin.
+- Issues and tickets live in {{?tracker}}.

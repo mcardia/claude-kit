@@ -1,0 +1,54 @@
+---
+title: "{{project}} — Design Corpus"
+---
+
+# {{project}} — design corpus
+
+This directory holds the design corpus of {{project}}: the constitution, the standards,
+the architecture decisions, the feature specs, the product documents, the runbooks and
+the guides. Start with [AGENTS.md](AGENTS.md) — the constitution, which fixes the order
+of authority and what each document type owns.
+
+This README is navigation. It defines nothing: every fact lives in the document that
+owns it.
+
+## Directory map
+
+```text
+docs/
+├── AGENTS.md          ← the constitution; read first
+├── README.md          ← you are here
+├── standards/         ← conventions every change follows; README.md is the index
+├── architecture/
+│   ├── decisions/     ← ADRs, one decision per file; README.md is the index
+│   └── diagrams/      ← structural diagrams and the naming registry
+├── specs/             ← one directory per feature: spec, plan, tasks
+├── project/           ← product documents: the PRD and the traceability matrix
+├── ops/               ← operational concerns; runbooks/ holds one procedure per file
+├── guides/            ← reading maps for a human; a guide owns no fact
+├── scripts/ci/        ← the docs gate
+└── plans/             ← transient fix plans, present only while one is in flight
+```
+
+A directory appears with its first document. Two more are added only when a project
+needs them:
+
+- `reference/` — reference docs and contracts, added when a spec authors the first one.
+- `_loadouts/` — per-audience reading lists, added when the corpus serves more than one
+  audience.
+
+## Conventions
+
+- A directory with an index keeps one row per document in its `README.md`.
+- A `.template/` directory holds the skeleton a new document of that kind starts from.
+
+## Where to start
+
+| I want to… | Go to |
+|---|---|
+| See the operating rules | [AGENTS.md](AGENTS.md) |
+| Follow or add a convention | [standards/](standards/) |
+| Understand or record a decision | [architecture/decisions/](architecture/decisions/) |
+| Design a feature | [specs/](specs/) |
+| Run or write a procedure | [ops/](ops/) |
+| Find my way as a newcomer | [guides/](guides/) |

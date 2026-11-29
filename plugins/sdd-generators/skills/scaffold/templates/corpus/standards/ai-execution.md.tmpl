@@ -1,0 +1,100 @@
+---
+title: "{{project}} — AI Execution Standard"
+status: draft
+---
+
+# AI Execution Standard
+
+How agents execute work in {{project}}: where the model and effort of a spawn live, the
+roles a spawn takes, what an executor owes, how interrupted work resumes, when a failing
+task stops, and how secrets are handled. The method itself — the spec lifecycle, the
+test discipline, the review before merge — belongs to `methodology.md`; this standard
+governs the agents that carry it out.
+
+## 1. Model and effort
+
+**This standard states no value.**
+
+- **Model** — the subagent model pin in the `env` block of the project root's
+  `.claude/settings.json` when one is set; otherwise the harness default.
+- **Effort** — the `effort` field of the agent definition the spawn launches as, under
+  the project root's `.claude/agents/`; a definition without the field runs at the
+  harness default.
+
+Every document that needs either value cites this section, and this section cites those
+files. A model name or an effort level written anywhere else in the corpus is a
+restatement to remove.
+
+## 2. Roles
+
+| Role | Agent definition | Used for |
+|---|---|---|
+| Produces | `worker` | executing a task, a correction after review, authoring, a grounding pass |
+| Checks | `verifier` | a receipt check, a review finder, a refute check, a judge |
+| Validates a review | `cascade-validator` | ruling on a review's findings document against the corpus |
+
+The **coordinating session** is the interactive session a person drives. It briefs the
+agents, reviews between spawns and synthesises a review; it is never a spawned agent.
+
+Role-to-tier mapping: `<which capability tier each role runs at, and what moves a task
+to a higher one — or "one tier for every role">`.
+
+## 3. The executor
+
+An executor is a `worker` spawn that executes **exactly one `tasks.md` task**: one
+checkbox, one red-green-refactor cycle, one commit. The coordinating session reviews
+between spawns. An executor never changes a task's text or scope.
+
+**Context per spawn.** A spawn's context is the constitution, the standards the task
+names, the spec's backing decisions and the feature's own files — never the whole corpus.
+
+**The completion receipt.** The pull request description — or the commit body where a
+change lands without a pull request — carries:
+
+1. **Deviations** — every path touched that the plan does not name, and every named
+   path left untouched; or the literal `Deviations: none`.
+2. **Gates run** — each gate the task names, with its outcome.
+3. **Introduced identifiers** — the new names a later task consumes, so the next spawn
+   reads the receipt, not the diff.
+
+A change that arrives without its receipt is returned to the executor; the coordinating
+session does not infer the missing half.
+
+**Correction spawn.** When the review requires substantive amendments, a fresh `worker`
+spawn makes them. Its context is the task's context plus the accepted findings,
+verbatim. A trivial amendment may be made by the coordinating session directly.
+
+## 4. Resume protocol
+
+On resuming interrupted work — a new session, a crash, a stop:
+
+1. `git fetch`, then confirm the current branch and its upstream are the expected ones.
+2. `git status` — the tree is clean, or the dirty tree is reconciled with the person
+   driving the session before anything else.
+3. Re-grep every file and line anchor the task names; they may have moved.
+4. Reconcile `tasks.md` against `git log`: a commit outranks a checkbox.
+5. Only then continue with the next unticked task.
+
+## 5. Failure ladder
+
+A task that fails its gates gets at most **three attempts** in one spawn. On the third
+failure the executor stops and reports, leaving the tree exactly as the failure left it.
+The report carries: the task line; the attempt count and what changed between attempts;
+the last failing command and its output, verbatim; the tree state (`git status -s`);
+and the blocker class — failing test, missing artifact, ambiguous instruction, or
+environment.
+
+Reverting is the coordinating session's act, never the executor's. There is no unbounded
+retry and no skip-and-continue. A task that is ambiguous before the first attempt is
+reported the same way, with no attempt consumed and the tree untouched.
+
+## 6. Secret hygiene
+
+Agents never print secret material into a transcript, a log or a commit body. A secret
+is referenced by name (`DB_PASSWORD`), loaded through the project's documented
+mechanism, and an accidental echo is redacted at once.
+
+## 7. Amendments
+
+This document changes through the project's normal change process, which
+`methodology.md` owns.
