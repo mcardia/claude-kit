@@ -95,7 +95,10 @@ locations still exists — a root constitution, a root `methodology.md`, `standa
 `specs/` or `architecture/`, a `docs/traceability.md`, a `scripts/check-docs.sh` — and
 prints the `git mv` lines instead. It moves nothing itself; a project that prefers its
 current layout simply does not scaffold, and the generators keep updating its artifacts
-where they are.
+where they are. A move is printed only for a path that is recognisably the kit's own
+artifact: a root `AGENTS.md` or one of those three directories that is something else is
+named, no move is proposed, and the user decides — the root file gets a line naming
+`docs/AGENTS.md`, an unrelated directory is passed as `--keep <path>`.
 
 ## The operator-decision section
 

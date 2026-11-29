@@ -18,7 +18,7 @@ Author a **project-tailored docs gate** for the SDD documentation corpus and wir
 7. **Diagram integrity** — balanced Mermaid fences; exactly one `@startuml`/`@enduml` pair per PlantUML file; deep syntax check when a free/OSS `plantuml` binary is available (skip with a note otherwise).
 8. **Index completeness** — every document of a directory that keeps an index has its row in that directory's `README.md`. Files under a `.template/` directory are exempt: a skeleton is not a document.
 9. **ADR numbering** — the decision records are numbered contiguously from 001: no gap, no number used twice.
-10. **Atemporality** — no `date:` frontmatter, no revision-dating prose ("as of …", "last revised"), no pass or amendment marker in a document body. A timestamp inside example content is content, not dating.
+10. **Atemporality** — no `date:` key in a document's frontmatter, no revision-dating prose (a phrase such as "as of", "last revised" or "verified on" followed by a date), no pass or amendment marker in a document body. A timestamp inside example content is content, not dating: the check skips every fenced code block, and a dating phrase that is not followed by a date ("verified on both architectures") is prose.
 
 **Every check cites its owning rule** — the constitution section, the standard, or the README the constitution delegates to, that states what the check enforces — in a comment on the check and in Phase 0's summary. A gate owns no fact: it enforces the facts the artifacts define. A check with no owning rule is **not emitted**; raise it to the user as a gap (state the rule first, or do without the check).
 
@@ -59,12 +59,12 @@ Present the derived configuration as a short summary — each check with its own
 - Exit 0 clean / exit 1 with findings printed as `<file>:<line>: [<check number>] <message>`, sorted, paths relative to the corpus root.
 - Each check is one function that takes the loaded corpus and yields findings; a comment on it names the check number, what it guards and its owning rule. Each allowlist entry carries a comment naming the task that will retire it.
 - Case-insensitive matching for exclusion-phrase allowlists (sentence-initial capitals are legitimate).
-- `test_check_docs.py` builds a throwaway git repository per fixture: one **clean** corpus that must exit 0, and for **each check** one corpus carrying exactly that defect, asserting exit 1 and that check's number in the output. A check without a failing fixture is not proven to work.
+- `test_check_docs.py` builds a throwaway git repository per fixture: one **clean** corpus that must exit 0, and for **each check** at least one corpus carrying exactly that defect, asserting exit 1 and that check's number in the output. A check without a failing fixture is not proven to work. Each false positive a check is refined against becomes an **allowed** fixture that must exit 0, so the refinement cannot be undone unnoticed.
 
 ## Verification (mandatory before finishing)
 
 1. **Dogfood**: the gate must exit 0 on the current corpus. Every finding it raises is either a real defect (fix it with the user or record it) or a false positive (refine the check — never weaken it into uselessness).
-2. **The suite**: `python3 scripts/ci/test_check_docs.py` passes, with one fixture per emitted check.
+2. **The suite**: `python3 scripts/ci/test_check_docs.py` passes, with at least one defect fixture per emitted check.
 3. `python3 -m py_compile scripts/ci/check_docs.py` and `bash -n scripts/ci/check-docs.sh`.
 
 ## Wiring
@@ -117,8 +117,18 @@ INDEXES = {                                # <derived>
 
 ADR_FILE = re.compile(r"architecture/decisions/adr-(\d+)-[a-z0-9-]+\.md$")
 ADR_CITED = re.compile(r"\bADR-(\d+)\b")
-DATED = re.compile(r"^date:|\bas of \d|\blast revised\b|\bverified on\b", re.I)
 FENCE = "`" * 3
+
+# 10. Dating, as the owning rule names it: a `date:` key in the frontmatter, and
+# a revision-dating phrase followed by a date. The phrase alone is prose.
+DATE_KEY = re.compile(r"date\s*:", re.I)
+MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
+         r"|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
+A_DATE = (r"(?:\d{4}-\d{2}(?:-\d{2})?|\d{1,2}[/.]\d{1,2}[/.]\d{2,4}"
+          rf"|(?:\d{{1,2}}\s+)?{MONTH},?\s+\d|(?:19|20)\d{{2}}\b)")
+DATED = re.compile(r"\b(?:as of|last (?:revised|updated|reviewed)"
+                   r"|(?:verified|revised|updated|amended) on)[\s:]+" + A_DATE, re.I)
+FENCE_LINE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)$")
 
 
 def load():
@@ -218,11 +228,41 @@ def check_adr_numbering(docs):
             return
 
 
+def outside_fences(lines):
+    """(number, line) for every line that is not part of a fenced code block.
+
+    A fence closes on a line of the same character, at least as long as the
+    one that opened it and with nothing after it.
+    """
+    opener = ""
+    for number, line in enumerate(lines, 1):
+        fence = FENCE_LINE.match(line)
+        if opener:
+            if fence and fence.group(1).startswith(opener) and not fence.group(2).strip():
+                opener = ""
+        elif fence:
+            opener = fence.group(1)
+        else:
+            yield number, line
+
+
 def check_atemporality(docs):
-    """10. No dating in a document body. Owning rule: <derived>."""
-    for path, number, line in lines_of(docs):
-        if path.endswith(".md") and DATED.search(line):
-            yield path, number, 10, "dated prose or date frontmatter"
+    """10. No dating in a document body. Owning rule: <derived>.
+
+    Example content is content, not dating: a fenced code block is skipped.
+    """
+    for path in sorted(docs):
+        if not path.endswith(".md"):
+            continue
+        lines = docs[path]
+        frontmatter = bool(lines) and lines[0].strip() == "---"
+        for number, line in outside_fences(lines):
+            if frontmatter and number > 1 and line.strip() == "---":
+                frontmatter = False
+            elif frontmatter and DATE_KEY.match(line):
+                yield path, number, 10, "date key in the frontmatter"
+            elif DATED.search(line):
+                yield path, number, 10, "revision-dating prose"
 
 
 CHECKS = (check_dead_paths, check_stale_markers, check_decision_range, check_diagrams,
@@ -253,11 +293,12 @@ if __name__ == "__main__":
 exec python3 "$(dirname "${BASH_SOURCE[0]}")/check_docs.py" "$@"
 ```
 
-`scripts/ci/test_check_docs.py` — the harness; add one `defect` entry per emitted check:
+`scripts/ci/test_check_docs.py` — the harness; add at least one `DEFECTS` entry per emitted check, and one `ALLOWED` entry per false positive a check was refined against:
 
 ```python
 #!/usr/bin/env python3
-"""Fixtures for the docs gate: one clean corpus, and one defect per check."""
+"""Fixtures for the docs gate: one clean corpus, the defects each check must
+catch, and the content a check must leave alone."""
 import os
 import shutil
 import subprocess
@@ -265,6 +306,7 @@ import sys
 import tempfile
 
 GATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_docs.py")
+FENCE = "`" * 3
 
 CLEAN = {
     "AGENTS.md": "# Rules\n",
@@ -272,13 +314,23 @@ CLEAN = {
     "standards/methodology.md": "# Methodology\n",
 }
 
-# check number -> the one file that plants exactly that defect in the clean corpus.
-DEFECTS = {
-    2: ("standards/methodology.md", "# Methodology\n\nTo be authored.\n"),
-    8: ("standards/unlisted.md", "# Unlisted\n"),
-    10: ("standards/methodology.md", "# Methodology\n\nLast revised in spring.\n"),
-    # <derived: one entry per emitted check>
-}
+# (check number, the one file that plants exactly that defect in the clean corpus).
+DEFECTS = (
+    (2, "standards/methodology.md", "# Methodology\n\nTo be authored.\n"),
+    (8, "standards/unlisted.md", "# Unlisted\n"),
+    (10, "standards/methodology.md", "# Methodology\n\nLast revised on 1999-12-31.\n"),
+    (10, "standards/methodology.md", "---\ndate: 1999-12-31\n---\n\n# Methodology\n"),
+    # <derived: at least one entry per emitted check>
+)
+
+# What a check must not fire on: (what it is, the one file that carries it).
+ALLOWED = (
+    ("a date: line inside a fenced example", "standards/methodology.md",
+     "# Methodology\n\n" + FENCE + "yaml\ndate: 1999-12-31\n" + FENCE + "\n"),
+    ("a dating phrase with no date after it", "standards/methodology.md",
+     "# Methodology\n\nVerified on arm64 and last revised by its owner.\n"),
+    # <derived: one entry per false positive a check was refined against>
+)
 
 
 def run_gate(files):
@@ -304,11 +356,16 @@ def main():
     code, out = run_gate(CLEAN)
     if code != 0:
         failures.append(f"the clean corpus must exit 0: {out}")
-    for check, (path, text) in sorted(DEFECTS.items()):
+    for check, path, text in DEFECTS:
         code, out = run_gate({**CLEAN, path: text})
         if code != 1 or f"[{check}]" not in out:
             failures.append(f"check {check} did not fire on its fixture: {out}")
-    print(f"{1 + len(DEFECTS) - len(failures)}/{1 + len(DEFECTS)} passed")
+    for label, path, text in ALLOWED:
+        code, out = run_gate({**CLEAN, path: text})
+        if code != 0:
+            failures.append(f"a check fired on {label}: {out}")
+    total = 1 + len(DEFECTS) + len(ALLOWED)
+    print(f"{total - len(failures)}/{total} passed")
     for line in failures:
         print(f"  FAIL  {line}")
     return 1 if failures else 0

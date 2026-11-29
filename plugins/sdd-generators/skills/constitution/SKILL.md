@@ -22,6 +22,8 @@ Every other document (PRD, ADR, spec/plan/tasks, reference docs, contracts) deri
 
 This skill writes `AGENTS.md` and `standards/methodology.md`. When `standards/README.md` exists, add the methodology row to its index table in the same pass.
 
+**When the project has no root `AGENTS.md`**, the corpus root is `docs/`, so the constitution lands at `docs/AGENTS.md` — and nothing that is loaded on its own names that path: the structural root `AGENTS.md`, whose job is to point at it, does not exist, and this skill does not write it. Say so to the user before the interview and again when you deliver the two files, and give the two ways to close the gap: run `/sdd-generators:scaffold`, which creates the structural root `AGENTS.md` that names `docs/AGENTS.md`; or add that one pointer line to a root `AGENTS.md` by hand — `The project constitution is docs/AGENTS.md. Read it before any non-trivial change.` Until one of them is done, the constitution binds only a reader who is told where it is.
+
 Together the two files must explain:
 
 - How work happens (the method: what triggers a spec, a decision, a test, a commit).

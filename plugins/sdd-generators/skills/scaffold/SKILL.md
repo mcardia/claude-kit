@@ -59,11 +59,12 @@ Corpus-internal paths are identical in both.
 
 ```text
 python3 "${CLAUDE_SKILL_DIR}/scaffold.py" -r <absolute root> -s single|aggregator -p <name>
-        [-c <code dir>] [-t <tracker>] [-m <model id>] [-e <effort>] [-T <tool,tool>] [-n]
+        [-c <code dir>] [-t <tracker>] [-m <model id>] [-e <effort>] [-T <tool,tool>]
+        [-k <legacy location>]... [-n]
 ```
 
 Long forms: `--root`, `--shape`, `--project`, `--code-dir`, `--tracker`, `--model`,
-`--effort`, `--extra-tools`, `--check`.
+`--effort`, `--extra-tools`, `--keep`, `--check`.
 
 ## Flow (follow in order)
 
@@ -93,6 +94,14 @@ work around it.
   `scripts/check-docs.sh`. Scaffolding beside one would open a second tree for the same
   artifact. The script prints the `git mv` lines; the user runs them, or keeps the
   project on its current layout — the generators update an artifact where it already is.
+- **One of those paths is in use by something else** — a root `AGENTS.md` that is not a
+  constitution, or a `standards/`, `specs/` or `architecture/` directory that holds none
+  of the files a generator writes. The script names the path, prints **no** move for it
+  and asks for a decision. Put that decision to the user and do not make it for them. A
+  root `AGENTS.md` that is not the constitution gets a line naming `docs/AGENTS.md`
+  (with the Edit tool, on the user's word); an unrelated directory is passed as
+  `--keep <path>`, once per path, and the scaffold is then created beside it. Never add
+  `--keep` on your own reading of the directory.
 - **A target would resolve outside the root**, or a placeholder does not resolve.
 
 ## What this skill never does

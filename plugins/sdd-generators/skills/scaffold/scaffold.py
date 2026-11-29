@@ -13,12 +13,15 @@ It refuses, before any write, when:
 
   - a repository root it would write into carries no `.git`;
   - a location one of the kit's generators used to default to still exists —
-    scaffolding beside it would open a second tree for the same artifact;
+    scaffolding beside it would open a second tree for the same artifact. A
+    move is printed only for a path that is recognisably the kit's artifact;
+    any other is named and left to the user, who moves it or passes `--keep`;
   - a placeholder of a template does not resolve;
   - a target would resolve outside `--root`.
 
 It never commits, pushes, creates a remote, adds a submodule, moves a file or
-touches git configuration. It prints the commands instead.
+touches git configuration. It prints the commands instead, every path quoted
+for the shell.
 
 Exit 0: done, or `--check` printed the plan. Exit 1: refused, nothing written.
 """
@@ -28,6 +31,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import sys
 from typing import NamedTuple
 
@@ -119,6 +123,22 @@ LEGACY = (
 )
 LEGACY_CONSTITUTION = ("AGENTS.md", "docs/AGENTS.md")
 
+# What makes a path at one of those locations recognisably the kit's artifact.
+# A move is printed for such a path only: moving anything else would install an
+# unrelated file or tree as a corpus document.
+#
+# The constitution: at least two of the headings the `constitution` skill
+# writes, at any heading level and with or without a section number.
+CONSTITUTION_HEADINGS = ("agent operating rules", "source-of-truth hierarchy",
+                         "artifact taxonomy and competence")
+HEADING = re.compile(r"#{1,6}\s+(?:\d+\.\s+)?(.+?)\s*$")
+# The directories: a file shape a generator writes there. The scaffold's own
+# index READMEs are no marker, because they are only ever created under docs/.
+STANDARD_FILES = ("methodology.md", "VERIFICATION.md")     # constitution, readiness-audit
+SPEC_FILES = ("spec.md", "plan.md", "tasks.md")            # spec: all three, in one directory
+ADR_FILE = re.compile(r"adr-\d+.*\.md\Z")                  # adr, under decisions/
+NAMING_REGISTRY = os.path.join("diagrams", "naming-registry.md")   # c4
+
 PLACEHOLDER = re.compile(r"\{\{(\??)([a-z_]+)\}\}")
 
 CODE_DIR = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*\Z")
@@ -207,9 +227,10 @@ def check_repositories(root, shape, code_dir):
     lines = ["not a git repository, so nothing was written. Run first:"]
     for rel in missing:
         if rel == "":
-            lines.append(f"  git init {root}")
+            lines.append(f"  git init {shlex.quote(root)}")
         else:
-            lines.append(f"  git -C {root} submodule add <{rel}-repository-url> {rel}")
+            lines.append(f"  git -C {shlex.quote(root)} submodule add "
+                         f"<{rel}-repository-url> {shlex.quote(rel)}")
     if any(missing_rel and os.path.lexists(os.path.join(root, missing_rel))
            for missing_rel in missing):
         lines.append("`git submodule add` needs the path absent or empty: a plain "
@@ -225,6 +246,41 @@ def names_corpus_constitution(path):
         return False
 
 
+def is_kit_constitution(path):
+    """True when the file carries the headings the `constitution` skill writes."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            headings = {match.group(1).casefold()
+                        for match in map(HEADING.match, handle) if match}
+    except OSError:
+        return False
+    return sum(name in headings for name in CONSTITUTION_HEADINGS) >= 2
+
+
+def is_kit_artifact(root, source):
+    """True when the path at a former default location is the kit's artifact.
+
+    A directory is recognised by a file shape a generator writes there. The
+    single files are taken by name.
+    """
+    base = os.path.join(root, source)
+    if source not in ("standards", "specs", "architecture"):
+        return True
+    if not os.path.isdir(base):
+        return False
+    if source == "standards":
+        return any(os.path.isfile(os.path.join(base, name))
+                   for name in STANDARD_FILES)
+    if source == "specs":
+        return any(all(os.path.isfile(os.path.join(entry.path, name))
+                       for name in SPEC_FILES)
+                   for entry in os.scandir(base) if entry.is_dir())
+    decisions = os.path.join(base, "decisions")
+    return (os.path.isfile(os.path.join(base, NAMING_REGISTRY))
+            or (os.path.isdir(decisions)
+                and any(ADR_FILE.match(name) for name in os.listdir(decisions))))
+
+
 def move_line(root, shape, source, destination):
     """The command that moves a legacy location into the standard layout.
 
@@ -233,6 +289,7 @@ def move_line(root, shape, source, destination):
     a `git mv` there and one that starts at the root crosses a repository
     boundary, which git cannot do in one command.
     """
+    quote = shlex.quote
     note = ""
     if os.path.lexists(os.path.join(root, destination)):
         note = "   # the destination exists: merge the two by hand"
@@ -242,37 +299,68 @@ def move_line(root, shape, source, destination):
         inner_source = source[len(CORPUS_DIR) + 1:]
         inner_destination = destination[len(CORPUS_DIR) + 1:]
         parent = os.path.dirname(inner_destination)
-        make = f"mkdir -p {os.path.join(corpus, parent)} && " if parent else ""
-        return f"  {make}git -C {corpus} mv {inner_source} {inner_destination}{note}"
+        make = (f"mkdir -p {quote(os.path.join(corpus, parent))} && "
+                if parent else "")
+        return (f"  {make}git -C {quote(corpus)} mv {quote(inner_source)} "
+                f"{quote(inner_destination)}{note}")
     parent = os.path.dirname(destination)
-    make = f"mkdir -p {os.path.join(root, parent)} && " if parent else ""
+    make = f"mkdir -p {quote(os.path.join(root, parent))} && " if parent else ""
     if crosses:
-        return (f"  {make}mv {os.path.join(root, source)} "
-                f"{os.path.join(root, destination)}"
+        return (f"  {make}mv {quote(os.path.join(root, source))} "
+                f"{quote(os.path.join(root, destination))}"
                 f"   # crosses into the {CORPUS_DIR} repository: commit both sides"
                 f"{note}")
-    return f"  {make}git -C {root} mv {source} {destination}{note}"
+    return (f"  {make}git -C {quote(root)} mv {quote(source)} "
+            f"{quote(destination)}{note}")
 
 
-def check_legacy(root, shape):
-    """A former default location still in place refuses the run."""
-    found = []
+def check_legacy(root, shape, keep):
+    """A former default location still in place refuses the run.
+
+    A path that is recognisably the kit's artifact gets its move printed. Any
+    other is named and left to the user: no move is printed for a file or a
+    tree that may have nothing to do with the kit. `keep` holds the locations
+    the user has already decided to leave where they are.
+    """
+    moves, undecided = [], []
     constitution = os.path.join(root, LEGACY_CONSTITUTION[0])
     if (os.path.isfile(constitution)
             and not os.path.lexists(os.path.join(root, LEGACY_CONSTITUTION[1]))
             and not names_corpus_constitution(constitution)):
-        found.append(LEGACY_CONSTITUTION)
-    found.extend(pair for pair in LEGACY
-                 if os.path.lexists(os.path.join(root, pair[0])))
-    if not found:
-        return
-    lines = ["this project keeps artifacts where the generators used to put them, "
-             "so nothing was written.",
-             "Scaffolding beside them would open a second tree for the same "
-             "artifact. Move them first:"]
-    lines.extend(move_line(root, shape, source, destination)
-                 for source, destination in found)
-    raise Refusal("\n".join(lines))
+        if is_kit_constitution(constitution):
+            moves.append(LEGACY_CONSTITUTION)
+        else:
+            undecided.append(
+                f"  {LEGACY_CONSTITUTION[0]}: if it is this project's "
+                f"constitution, move it to {LEGACY_CONSTITUTION[1]} yourself; if "
+                f"it is not, add a line to it that names "
+                f"{LEGACY_CONSTITUTION[1]} as the constitution. Then run again.")
+    for source, destination in LEGACY:
+        if source in keep or not os.path.lexists(os.path.join(root, source)):
+            continue
+        if is_kit_artifact(root, source):
+            moves.append((source, destination))
+        else:
+            undecided.append(
+                f"  {source}/: if it holds this project's corpus documents, move "
+                f"it to {destination} yourself; if it is unrelated, run again "
+                f"with --keep {source}.")
+    lines = []
+    if moves:
+        lines += ["this project keeps artifacts where the generators used to put "
+                  "them, so nothing was written.",
+                  "Scaffolding beside them would open a second tree for the same "
+                  "artifact. Move them first:"]
+        lines.extend(move_line(root, shape, source, destination)
+                     for source, destination in moves)
+    if undecided:
+        lines += ["a path the generators used to default to is in use and is not "
+                  "recognisably one of their artifacts, so nothing was written "
+                  "and no move is proposed.",
+                  "Decide for each:"]
+        lines.extend(undecided)
+    if lines:
+        raise Refusal("\n".join(lines))
 
 
 def contained(root, path):
@@ -403,7 +491,7 @@ def run(args, out):
     code_dir = args.code_dir if args.shape == AGGREGATOR else None
 
     check_repositories(root, args.shape, code_dir)
-    check_legacy(root, args.shape)
+    check_legacy(root, args.shape, args.keep)
 
     values = {
         "project": args.project.strip(),
@@ -446,7 +534,7 @@ def run(args, out):
     hooked = [base.replace("{code}", code_dir or "")
               for base in SCOPES["hooked"][args.shape]]
     hook_lines = "\n".join(
-        f"       git -C {os.path.join(root, base) if base else root} "
+        f"       git -C {shlex.quote(os.path.join(root, base) if base else root)} "
         f"config core.hooksPath .githooks" for base in hooked)
     out.write(NEXT_STEPS.format(hook_lines=hook_lines) + "\n")
 
@@ -474,6 +562,12 @@ def parse(argv):
                              "and the field is left out")
     parser.add_argument("-T", "--extra-tools",
                         help="comma-separated tools added to the agents' base list")
+    parser.add_argument("-k", "--keep", action="append", default=[],
+                        choices=[source for source, _destination in LEGACY],
+                        metavar="PATH",
+                        help="a former default location that is not the kit's "
+                             "artifact: leave it where it is and scaffold beside "
+                             "it. Repeatable")
     parser.add_argument("-n", "--check", action="store_true",
                         help="print the plan and write nothing")
     return parser.parse_args(argv)

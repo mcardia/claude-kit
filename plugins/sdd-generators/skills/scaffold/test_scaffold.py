@@ -22,6 +22,7 @@ elsewhere; and the eight generators agree, byte for byte, on where the corpus is
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -58,6 +59,12 @@ AGGREGATOR_FILES = sorted(
        [".gitignore", ".github/pull_request_template.md"] + HOOKS])
 
 SETTINGS = ".claude/settings.json"
+
+# A constitution as the `constitution` skill renders it: its title and the two
+# section headings the legacy guard recognises it by.
+KIT_CONSTITUTION = (
+    "# Agent Operating Rules\n\n## 1. Identity\n\nA sample.\n\n"
+    "## 2. Source-of-truth hierarchy\n\n## 3. Artifact taxonomy and competence\n")
 
 # The one sentence every generator carries about where the corpus is.
 LOCATION = (
@@ -375,25 +382,42 @@ def repository_cases(suite):
 # --- 6: a former default location refuses the run ----------------------------
 
 def legacy_cases(suite):
+    # Each case plants what a generator of the kit writes at a former default
+    # location: (label, the location, where it belongs, the files planted).
+    three = ("spec.md", "plan.md", "tasks.md")
     cases = (
-        ("a root constitution", "AGENTS.md", "docs/AGENTS.md", False),
+        ("a root constitution", "AGENTS.md", "docs/AGENTS.md",
+         {"AGENTS.md": KIT_CONSTITUTION}),
+        ("a root constitution with unnumbered headings", "AGENTS.md",
+         "docs/AGENTS.md",
+         {"AGENTS.md": "# Rules\n\n## Source-of-truth hierarchy\n\n"
+                       "## Artifact taxonomy and competence\n"}),
         ("a root methodology.md", "methodology.md",
-         "docs/standards/methodology.md", False),
-        ("a root standards/", "standards", "docs/standards", True),
-        ("a root specs/", "specs", "docs/specs", True),
-        ("a root architecture/", "architecture", "docs/architecture", True),
+         "docs/standards/methodology.md", {"methodology.md": "# Kept\n"}),
+        ("a root standards/ holding the methodology", "standards",
+         "docs/standards", {"standards/methodology.md": "# Kept\n"}),
+        ("a root standards/ holding the audit standard", "standards",
+         "docs/standards", {"standards/VERIFICATION.md": "# Kept\n"}),
+        ("a root specs/ holding a feature", "specs", "docs/specs",
+         {f"specs/sample/{name}": "# Kept\n" for name in three}),
+        ("a root specs/ holding the skeletons", "specs", "docs/specs",
+         {f"specs/.template/{name}": "# Kept\n" for name in three}),
+        ("a root architecture/ holding a decision", "architecture",
+         "docs/architecture",
+         {"architecture/decisions/adr-001-sample.md": "# Kept\n"}),
+        ("a root architecture/ holding the naming registry", "architecture",
+         "docs/architecture",
+         {"architecture/diagrams/naming-registry.md": "# Kept\n"}),
         ("docs/traceability.md", "docs/traceability.md",
-         "docs/project/traceability.md", False),
+         "docs/project/traceability.md", {"docs/traceability.md": "# Kept\n"}),
         ("scripts/check-docs.sh", "scripts/check-docs.sh",
-         "docs/scripts/ci/check-docs.sh", False),
+         "docs/scripts/ci/check-docs.sh", {"scripts/check-docs.sh": "# Kept\n"}),
     )
-    for label, source, destination, is_dir in cases:
+    for label, source, destination, planted in cases:
         root = repo()
         try:
-            if is_dir:
-                write(root, os.path.join(source, "kept.md"), "# Kept\n")
-            else:
-                write(root, source, "# Kept\n")
+            for rel, text in planted.items():
+                write(root, rel, text)
             before = files(root)
             code, _out, err = single(root)
             suite.check(f"legacy/{label} is refused", code, 1, err)
@@ -404,6 +428,75 @@ def legacy_cases(suite):
                         True, err)
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+    # A path at a former default location that is not the kit's artifact is
+    # still refused, but no move is printed for it: the move would install an
+    # unrelated file or tree as a corpus document.
+    unrelated = (
+        ("a root AGENTS.md of build notes", "AGENTS.md",
+         {"AGENTS.md": "# Build notes\n\nRun the build before a commit.\n"}),
+        ("a root AGENTS.md with one constitution heading and no more",
+         "AGENTS.md", {"AGENTS.md": "# Agent Operating Rules\n\nBe brief.\n"}),
+        ("a root standards/ of another kind", "standards",
+         {"standards/wiring-colours.txt": "brown is live\n"}),
+        ("a root specs/ of API descriptions", "specs",
+         {"specs/public-api.yaml": "openapi: 3.1.0\n",
+          "specs/v1/spec.md": "# One file, not the three\n"}),
+        ("a root architecture/ of machine code", "architecture",
+         {"architecture/arm64/boot.s": "ret\n"}),
+    )
+    for label, source, planted in unrelated:
+        root = repo()
+        try:
+            for rel, text in planted.items():
+                write(root, rel, text)
+            before = files(root)
+            code, _out, err = single(root)
+            suite.check(f"legacy/{label} is refused", code, 1, err)
+            suite.check(f"legacy/{label} leaves the tree as it was",
+                        files(root), before)
+            suite.check(f"legacy/{label} prints no move", " mv " in err, False, err)
+            suite.check(f"legacy/{label} is named, and the user is asked to decide",
+                        f"\n  {source}" in err and "Decide for each" in err,
+                        True, err)
+            if source == "AGENTS.md":
+                # Its way out is the pointer line, never --keep: a root
+                # AGENTS.md that does not name docs/AGENTS.md is what the
+                # generators read as the constitution itself.
+                code, _out, err = single(root, "--keep", source)
+                suite.check(f"legacy/{label} cannot be passed to --keep",
+                            code, 2, err)
+                suite.check(f"legacy/{label}: a rejected --keep writes nothing",
+                            files(root), before)
+                continue
+            suite.check(f"legacy/{label} is told about --keep",
+                        f"--keep {source}" in err, True, err)
+            code, _out, err = single(root, "--keep", source)
+            after = files(root)
+            suite.check(f"legacy/ALLOWED: {label}, with --keep", code, 0, err)
+            suite.check(f"legacy/{label}: --keep leaves the kept files as they were",
+                        {rel: after[rel] for rel in before}, before)
+            suite.check(f"legacy/{label}: --keep scaffolds beside them",
+                        sorted(after), sorted(SINGLE_FILES + list(before)))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    # One of each in the same project: the kit's artifact gets its move, the
+    # unrelated one gets none.
+    root = repo()
+    try:
+        write(root, "standards/methodology.md", "# Kept\n")
+        write(root, "specs/public-api.yaml", "openapi: 3.1.0\n")
+        code, _out, err = single(root)
+        suite.check("legacy/mixed: the run is refused", code, 1, err)
+        suite.check("legacy/mixed: the kit's artifact gets its move",
+                    f"git -C {root} mv standards docs/standards" in err, True, err)
+        suite.check("legacy/mixed: the unrelated path gets none",
+                    err.count(" mv "), 1, err)
+        suite.check("legacy/mixed: the unrelated path is named",
+                    "\n  specs/: " in err, True, err)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
 
     # A root AGENTS.md is legacy only when it is itself the constitution.
     for label, root_text, corpus_text in (
@@ -433,6 +526,89 @@ def legacy_cases(suite):
                     f"project/traceability.md" in err, True, err)
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+    # The fixture above and the guard both rest on what the skill renders.
+    with open(os.path.join(SKILLS, "constitution", "SKILL.md"),
+              encoding="utf-8") as handle:
+        rendered = handle.read().splitlines()
+    suite.check("legacy/the constitution skill still writes the recognised headings",
+                [line for line in KIT_CONSTITUTION.splitlines()
+                 if line.startswith("#") and line not in rendered], [])
+
+
+# --- every printed command is quoted for the shell ---------------------------
+
+def printed_command(text, marker):
+    """The one printed line that carries `marker`, split as a shell splits it."""
+    lines = [line for line in text.splitlines() if marker in line]
+    if len(lines) != 1:
+        return lines
+    return shlex.split(lines[0], comments=True)
+
+
+def quoting_cases(suite):
+    """A root with a space in it comes back as one argument of every command."""
+    parent = os.path.realpath(tempfile.mkdtemp(prefix="scaffold-test-"))
+    try:
+        def project(name, *git_in):
+            root = os.path.join(parent, name, "my project")
+            for base in git_in:
+                os.makedirs(os.path.join(root, base, ".git"))
+            os.makedirs(root, exist_ok=True)
+            return root
+
+        root = project("no-git")
+        code, _out, err = single(root)
+        suite.check("quoting/git init: the run is refused", code, 1, err)
+        suite.check("quoting/git init", printed_command(err, "git init"),
+                    ["git", "init", root])
+
+        root = project("fresh", "")
+        code, out, err = single(root)
+        suite.check("quoting/hooks: the run exits 0", code, 0, err)
+        suite.check("quoting/git -C … config core.hooksPath",
+                    printed_command(out, "core.hooksPath"),
+                    ["git", "-C", root, "config", "core.hooksPath", ".githooks"])
+
+        root = project("single-move", "")
+        write(root, "docs/traceability.md", "# Kept\n")
+        code, _out, err = single(root)
+        suite.check("quoting/single move: the run is refused", code, 1, err)
+        suite.check("quoting/mkdir -p and git -C … mv",
+                    printed_command(err, " mv "),
+                    ["mkdir", "-p", os.path.join(root, "docs", "project"), "&&",
+                     "git", "-C", root, "mv", "docs/traceability.md",
+                     "docs/project/traceability.md"])
+
+        root = project("no-submodule", "", "core")
+        code, _out, err = aggregator(root)
+        suite.check("quoting/submodule: the run is refused", code, 1, err)
+        suite.check("quoting/git -C … submodule add",
+                    printed_command(err, "submodule add <"),
+                    ["git", "-C", root, "submodule", "add",
+                     "<docs-repository-url>", "docs"])
+
+        root = project("inner-move", "", "docs", "core")
+        write(root, "docs/traceability.md", "# Kept\n")
+        code, _out, err = aggregator(root)
+        suite.check("quoting/inner move: the run is refused", code, 1, err)
+        suite.check("quoting/a git mv inside the corpus repository",
+                    printed_command(err, " mv "),
+                    ["mkdir", "-p", os.path.join(root, "docs", "project"), "&&",
+                     "git", "-C", os.path.join(root, "docs"), "mv",
+                     "traceability.md", "project/traceability.md"])
+
+        root = project("crossing-move", "", "docs", "core")
+        write(root, "methodology.md", "# Kept\n")
+        code, _out, err = aggregator(root)
+        suite.check("quoting/crossing move: the run is refused", code, 1, err)
+        suite.check("quoting/a plain mv across the repository boundary",
+                    printed_command(err, " mv "),
+                    ["mkdir", "-p", os.path.join(root, "docs", "standards"), "&&",
+                     "mv", os.path.join(root, "methodology.md"),
+                     os.path.join(root, "docs", "standards", "methodology.md")])
+    finally:
+        shutil.rmtree(parent, ignore_errors=True)
 
 
 # --- 7: every placeholder resolves, before any write --------------------------
@@ -694,6 +870,7 @@ def main():
     exclusive_create_case(suite)
     repository_cases(suite)
     legacy_cases(suite)
+    quoting_cases(suite)
     placeholder_cases(suite)
     containment_cases(suite)
     template_cases(suite)
